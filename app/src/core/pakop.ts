@@ -34,7 +34,8 @@ export function pakOp(r: Recept, g: Gerecht, verpakkingen: Verpakkingen): PakOp 
   const nu = g.eters * g.avonden
   if (rest(nu * hoofd.perPortie, hoofd.pak) <= TIP_VANAF) return null
   const kandidaten: number[] = []
-  for (let p = nu + 1; p <= nu + Math.max(2, Math.floor(nu / 2)); p++) {
+  // hele porties, ook als er nu een halve bij zit
+  for (let p = Math.floor(nu) + 1; p <= nu + Math.max(2, Math.floor(nu / 2)); p++) {
     if (rest(p * hoofd.perPortie, hoofd.pak) <= BIJNA_OP) kandidaten.push(p)
   }
   // liefst dezelfde eters en een avond erbij; anders meer eters bij dezelfde avonden

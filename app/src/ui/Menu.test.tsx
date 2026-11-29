@@ -107,6 +107,7 @@ test('eters − + passen eters en boodschappen aan, minimaal 1', async () => {
   await toon(repo)
   expect(screen.getByText('Pasta 200 g')).toBeTruthy()
   await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
   expect(screen.getByLabelText('eters').textContent).toBe('3')
   expect(screen.getByText('Pasta 300 g')).toBeTruthy()
   for (let i = 0; i < 4; i++) await userEvent.click(screen.getByRole('button', { name: 'Minder eters' }))
@@ -246,6 +247,7 @@ test('batchgerecht toont porties; eters en avonden zijn los te plussen', async (
   await userEvent.click(screen.getByRole('button', { name: 'Meer avonden' }))
   expect(screen.getByText(/16 porties/)).toBeTruthy()
   await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
   expect(screen.getByText(/20 porties/)).toBeTruthy()
 })
 
@@ -345,6 +347,7 @@ test('wijzigingen worden automatisch bewaard als gedeeld concept, niet naar Keep
   plan(repo, drie())
   await toon(repo, extra(3))
   await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
+  await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
   await waitFor(() => expect(repo.conceptGeschreven.length).toBeGreaterThan(0))
   const c = repo.conceptGeschreven.at(-1)!
   expect(c.door).toBe('Menno')
@@ -386,6 +389,7 @@ test('bewaren mislukt: melding en opnieuw proberen', async () => {
   plan(repo, drie())
   await toon(repo, extra(3))
   await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
+  await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
   await screen.findByText(/Bewaren mislukt/)
   repo.conceptFout = null
   await userEvent.click(screen.getByRole('button', { name: 'Opnieuw bewaren' }))
@@ -410,6 +414,7 @@ test('wegnavigeren voor het uitstel om is: het concept wordt alsnog meteen bewaa
   const r = await repo.recepten()
   const data: AppData = { ...r, menu: null, instellingen: { huishouden: 2 }, keepStatus: null, concept: { concept: { gerechten: drie(), sinds: '2026-11-21T09:00:00.000Z', door: 'P' }, sha: 'c' } }
   const { unmount } = render(<Menu data={data} repo={repo} naam="Menno" herlaad={() => {}} bijgewerkt={() => {}} hash="#/" nu={() => NU} bewaarVertraging={60_000} />)
+  await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
   await userEvent.click(within(kaartDiv(0)).getByRole('button', { name: 'Meer eters' }))
   expect(repo.conceptGeschreven).toHaveLength(0)
   unmount()
@@ -568,6 +573,7 @@ test('na een gewijzigd aantal eters staat de nieuwe regel weer aangevinkt', asyn
   plan(repo, [gerecht(PASTA, 2)])
   await toon(repo)
   await userEvent.click(screen.getByRole('checkbox', { name: 'Pasta 200 g' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
   await userEvent.click(screen.getByRole('button', { name: 'Meer eters' }))
   expect((screen.getByRole('checkbox', { name: 'Pasta 300 g' }) as HTMLInputElement).checked).toBe(true)
 })

@@ -4,7 +4,7 @@ import { behoeften, boodschappenItems } from '../core/boodschappen'
 import { laatsteVastgezetOp, leegmaken, markeerGegeten, vastzetten, zaadVoor } from '../core/menu'
 import type { Menu as MenuT, Recept } from '../core/types'
 import { pakOp, type PakOp } from '../core/pakop'
-import { aantalPorties } from '../core/schalen'
+import { aantalPorties, toonAantal } from '../core/schalen'
 import { kandidaten } from '../core/voorstel'
 import { VerouderdFout } from '../data/github'
 import type { SchermProps } from './App'
@@ -28,7 +28,7 @@ export function receptMeta(r: Recept, laatstGegeten: Record<string, string>, nu:
     r.soort !== 'avondeten' && r.soort,
     r.tijdMinuten > 0 && `${r.tijdMinuten} min`,
     r.vooraf && `⏳ ${r.vooraf}`,
-    avonden > 1 && `${aantalPorties(eters, avonden)} porties`,
+    avonden > 1 && `${toonAantal(aantalPorties(eters, avonden))} porties`,
     geledenTekst(laatstGegeten[r.id], nu),
     r.invriezen && '❄ invriesbaar',
   ].filter(Boolean).join(' · ')
@@ -328,11 +328,11 @@ function GerechtKaart(p: {
         </div>
         {p.tip && (
           <button className="pakop" onClick={() => p.pasTipToe(p.tip!)}>
-            Pak {p.tip.naam} op: {p.tip.avonden !== p.avonden ? `${p.tip.avonden} avonden` : `${p.tip.eters} eters`} · {p.tip.porties} porties
+            Pak {p.tip.naam} op: {p.tip.avonden !== p.avonden ? `${p.tip.avonden} avonden` : `${toonAantal(p.tip.eters)} eters`} · {p.tip.porties} porties
           </button>
         )}
         <div className="gerecht-bediening">
-          <Stapper naam="eters" icoon="👤" waarde={p.eters} wijzig={p.zetEters} klein />
+          <Stapper naam="eters" icoon="👤" stap={0.5} waarde={p.eters} wijzig={p.zetEters} klein />
           <Stapper naam="avonden" icoon="☾" waarde={p.avonden} wijzig={p.zetAvonden} klein />
         </div>
       </div>

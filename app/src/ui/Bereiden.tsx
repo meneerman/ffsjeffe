@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { aantalPorties } from '../core/schalen'
+import { aantalPorties, toonAantal } from '../core/schalen'
 import type { Batch, Menu, Recept } from '../core/types'
 import { dagenGeleden } from '../core/voorstel'
 import type { Winkels } from '../core/winkels'
@@ -56,9 +56,9 @@ export function Bereiden({ menu, perId, nu, bezig, zetGegeten, winkels }: {
                 const r = perId[g.receptId]
                 const meta = [
                   r.soort !== 'avondeten' && r.soort,
-                  `${g.eters} eters`,
+                  `${toonAantal(g.eters)} eters`,
                   g.avonden > 1 && `${g.avonden} avonden`,
-                  `${aantalPorties(g.eters, g.avonden)} porties`,
+                  `${toonAantal(aantalPorties(g.eters, g.avonden))} porties`,
                   r.tijdMinuten > 0 && `${r.tijdMinuten} min`,
                   r.vooraf && `⏳ ${r.vooraf}`,
                 ].filter(Boolean).join(' · ')

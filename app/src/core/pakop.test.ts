@@ -38,3 +38,7 @@ test('stuks en ingrediënten zonder verpakking tellen niet als hoofdingrediënt'
 test('na het toepassen geeft dezelfde regel geen nieuwe tip meer', () => {
   expect(pakOp(bolo, gerecht('Bolo', 4, { avonden: 4 }), VP)).toBeNull()
 })
+
+test('met een halve eter erbij blijft de tip op hele porties uitkomen', () => {
+  expect(pakOp(oats, gerecht('Oats', 3.5), VP)).toEqual({ naam: 'Griekse yoghurt', porties: 5, eters: 5, avonden: 1 })
+})

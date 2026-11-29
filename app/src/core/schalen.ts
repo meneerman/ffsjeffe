@@ -42,3 +42,8 @@ export function schaalStap(stap: string, factor: number): string {
 export function aantalPorties(eters: number, avonden: number): number {
   return eters * avonden
 }
+
+/** Eters en porties kunnen halve zijn (een klein kind telt half): 2½. */
+export function toonAantal(n: number): string {
+  return Number.isInteger(n) ? String(n) : `${Math.floor(n) || ''}½`
+}

@@ -1,7 +1,7 @@
 import { Fragment, useState, type CSSProperties } from 'react'
 import { schaalfactor } from '../core/boodschappen'
 import { gerechtVoorRecept } from '../core/menu'
-import { aantalPorties, schaalStap, toonIngredient } from '../core/schalen'
+import { aantalPorties, schaalStap, toonAantal, toonIngredient } from '../core/schalen'
 import type { Menu, Recept } from '../core/types'
 import { lees, schrijf } from './opslag'
 import { BereidKnop } from './BereidKnop'
@@ -104,9 +104,9 @@ export function ReceptPagina({ recept: r, data, repo, naam, bijgewerkt }: { rece
         {r.vooraf && <span className="chip vooraf">⏳ 1 dag van tevoren: {r.vooraf}</span>}
         {zonderLidl.length > 0 && <span className="chip winkelchip"><Winkelbord winkel="lidl" wat={zonderLidl.join(', ')} /><span>{zonderLidl.join(', ')}</span></span>}
         {zonderAh.length > 0 && <span className="chip winkelchip"><Winkelbord winkel="ah" wat={zonderAh.join(', ')} /><span>{zonderAh.join(', ')}</span></span>}
-        <Stapper naam="eters" icoon="👤" waarde={eters} wijzig={(n) => zet('eters', n)} />
+        <Stapper naam="eters" icoon="👤" stap={0.5} waarde={eters} wijzig={(n) => zet('eters', n)} />
         <Stapper naam="avonden" icoon="☾" waarde={avonden} wijzig={(n) => zet('avonden', n)} />
-        {avonden > 1 && <span className="chip accent">{aantalPorties(eters, avonden)} porties</span>}
+        {avonden > 1 && <span className="chip accent">{toonAantal(aantalPorties(eters, avonden))} porties</span>}
         {!isOrigineel && <button className="chip origineel" onClick={naarOrigineel} aria-label={`Origineel (${r.porties} porties)`}><span aria-hidden="true">↺</span> Origineel ({r.porties} porties)</button>}
         {r.invriezen && <span className="chip vries">❄ Invriesbaar</span>}
         {schermAan && <span className="chip scherm-aan"><span className="puls" aria-hidden="true" />scherm blijft aan</span>}

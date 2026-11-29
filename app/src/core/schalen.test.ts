@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { aantalPorties, schaalStap, toonHoeveelheid, toonIngredient } from './schalen'
+import { aantalPorties, schaalStap, toonHoeveelheid, toonIngredient, toonAantal } from './schalen'
 import { schaalfactor } from './boodschappen'
 import { ing, recept } from './testdata'
 
@@ -50,4 +50,8 @@ test('kookvriendelijk afronden per soort eenheid', () => {
 test('geen punt bij duizendtallen', () => {
   expect(toonIngredient(ing('gehakt', 750, 'g'), 4 / 3)).toBe('1000 g gehakt')
   expect(toonHoeveelheid(1500)).toBe('1500')
+})
+
+test('toonAantal schrijft halven als ½', () => {
+  expect([toonAantal(4), toonAantal(2.5), toonAantal(0.5), toonAantal(7.5)]).toEqual(['4', '2½', '½', '7½'])
 })

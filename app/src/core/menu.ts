@@ -82,6 +82,15 @@ export function markeerGegeten(menu: Menu, batchId: string, receptId: string, ge
   return { ...menu, batches, laatstGegeten, beoordelingen }
 }
 
+/** Gerecht in één batch uit beeld (of weer terug). Gegeten, sterren en boodschappen blijven zoals ze zijn. */
+export function markeerWeg(menu: Menu, batchId: string, receptId: string, weg: boolean, nu: Date): Menu {
+  const wegOp = weg ? datumNL(nu) : null
+  return {
+    ...menu,
+    batches: menu.batches.map((b) => (b.id !== batchId ? b : { ...b, gerechten: b.gerechten.map((g) => (g.receptId === receptId ? { ...g, wegOp } : g)) })),
+  }
+}
+
 export function leegmaken(oud: Menu | null, nu: Date): Menu {
   return {
     versie: 3,
@@ -94,7 +103,7 @@ export function leegmaken(oud: Menu | null, nu: Date): Menu {
 
 /** Het gerecht waarmee een recept besteld is: in de oudste batch waar het nog niet gegeten is, anders in de nieuwste. */
 export function gerechtVoorRecept(menu: Menu | null, receptId: string): { batch: Batch; gerecht: Gerecht } | null {
-  const gevonden = (menu?.batches ?? []).flatMap((batch) => batch.gerechten.filter((g) => g.receptId === receptId).map((gerecht) => ({ batch, gerecht })))
+  const gevonden = (menu?.batches ?? []).flatMap((batch) => batch.gerechten.filter((g) => g.receptId === receptId && !g.wegOp).map((gerecht) => ({ batch, gerecht })))
   return gevonden.find((x) => !x.gerecht.gegetenOp) ?? gevonden[gevonden.length - 1] ?? null
 }
 

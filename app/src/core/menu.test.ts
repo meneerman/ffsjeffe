@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { alleGerechten, datumNL, leegmaken, markeerBereid, markeerGegeten, migreer, vastzetten, verlooptNa, zaadVoor } from './menu'
+import { alleGerechten, datumNL, leegmaken, gerechtVoorRecept, markeerBereid, markeerGegeten, markeerWeg, migreer, vastzetten, verlooptNa, zaadVoor } from './menu'
 import { gerecht, menuMet } from './testdata'
 import type { MenuV2 } from './types'
 
@@ -111,4 +111,13 @@ test('markeerBereid vinkt het open gerecht af, en bewaart anders alleen sterren 
   expect([los.laatstGegeten.Z, los.beoordelingen.Z, los.leegmakenOp]).toEqual(['2026-11-23', 5, null])
   const leeg = markeerBereid(null, 'Z', null, LATER)
   expect(leeg).toEqual({ versie: 3, batches: [], leegmakenOp: null, laatstGegeten: { Z: '2026-11-23' }, beoordelingen: {} })
+})
+
+test('een weggehaald gerecht telt niet meer als besteld', () => {
+  const m = menuMet([gerecht('A', 3)])
+  const weg = markeerWeg(m, m.batches[0].id, 'A', true, new Date('2026-11-21T12:00:00Z'))
+  expect(weg.batches[0].gerechten[0].wegOp).toBe('2026-11-21')
+  expect(gerechtVoorRecept(weg, 'A')).toBeNull()
+  const terug = markeerWeg(weg, m.batches[0].id, 'A', false, new Date('2026-11-21T12:00:00Z'))
+  expect(gerechtVoorRecept(terug, 'A')?.gerecht.eters).toBe(3)
 })

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useRef, useState } from 'react'
 import { behoeften, boodschappenItems } from '../core/boodschappen'
-import { laatsteVastgezetOp, leegmaken, markeerGegeten, vastzetten, zaadVoor } from '../core/menu'
+import { laatsteVastgezetOp, leegmaken, markeerGegeten, markeerWeg, vastzetten, zaadVoor } from '../core/menu'
 import type { Menu as MenuT, Recept } from '../core/types'
 import { pakOp, type PakOp } from '../core/pakop'
 import { aantalPorties, toonAantal } from '../core/schalen'
@@ -95,21 +95,35 @@ export function Menu({ data, repo, naam, herlaad, bijgewerkt, nu = () => new Dat
     }
   }
 
+  // Wijzigingen aan het vastgezette menu gaan één voor één, elk bovenop de nieuwste versie: snel na elkaar vegen botst dan niet.
+  const rij = useRef<Promise<unknown>>(Promise.resolve())
+  const pasAan = (wijzig: (m: MenuT) => MenuT, bericht: string): Promise<boolean> => {
+    const klus = rij.current.then(async () => {
+      setFout(null)
+      try {
+        const nieuwst = (await repo.menu()) ?? menuNu
+        if (!nieuwst) return false
+        const m = wijzig(nieuwst.menu)
+        const sha = await repo.zetMenu(m, nieuwst.sha, `${bericht} — ${naam}`)
+        bijgewerkt({ menu: m, sha })
+        return true
+      } catch (e) {
+        setFout(e as Error)
+        return false
+      }
+    })
+    rij.current = klus
+    return klus
+  }
+
   const zetGegeten = async (batchId: string, r: Recept, gegeten: boolean, beoordeling: number | null) => {
     setBezig(true)
-    setFout(null)
-    try {
-      const nieuwst = (await repo.menu()) ?? menuNu
-      if (!nieuwst) return
-      const m = markeerGegeten(nieuwst.menu, batchId, r.id, gegeten, beoordeling, nu())
-      const sha = await repo.zetMenu(m, nieuwst.sha, `${r.titel} ${gegeten ? 'gegeten' : 'niet gegeten'} — ${naam}`)
-      bijgewerkt({ menu: m, sha })
-    } catch (e) {
-      setFout(e as Error)
-    } finally {
-      setBezig(false)
-    }
+    await pasAan((m) => markeerGegeten(m, batchId, r.id, gegeten, beoordeling, nu()), `${r.titel} ${gegeten ? 'gegeten' : 'niet gegeten'}`)
+    setBezig(false)
   }
+
+  const zetWeg = (batchId: string, r: Recept, weg: boolean) =>
+    pasAan((m) => markeerWeg(m, batchId, r.id, weg, nu()), `${r.titel} ${weg ? 'weggehaald' : 'teruggezet'}`)
 
   const verwijder = (id: string) => {
     concept.wijzig((huidig) => huidig.filter((g) => g.receptId !== id))
@@ -198,7 +212,7 @@ export function Menu({ data, repo, naam, herlaad, bijgewerkt, nu = () => new Dat
       )}
 
       {bereiden && menu ? (
-        <Bereiden menu={menu} perId={perId} nu={nu()} bezig={bezig} zetGegeten={zetGegeten} winkels={data.winkels} />
+        <Bereiden menu={menu} perId={perId} nu={nu()} bezig={bezig} zetGegeten={zetGegeten} zetWeg={zetWeg} winkels={data.winkels} />
       ) : data.recepten.length === 0 ? (
         <p className="kaart">Nog geen recepten. Voeg ze toe in Obsidian in de map <code>recepten</code>.</p>
       ) : (

@@ -38,3 +38,8 @@ export function beslis(offsetX: number, snelheidX: number): 'erbij' | 'nee' | nu
   if (offsetX < -AFSTAND || snelheidX < -SNELHEID) return 'nee'
   return null
 }
+
+/** Een kaart wegvegen is strenger dan de stapel: ver naar links, of een snelle veeg die ook echt een stuk aflegt. */
+export function veegtWeg(offsetX: number, snelheidX: number): boolean {
+  return offsetX < -120 || (offsetX < -60 && snelheidX < -SNELHEID)
+}

@@ -832,3 +832,57 @@ test('Gegeten: een eerdere beoordeling staat voorgeselecteerd en terugzetten laa
   expect(repo.geschreven[1].menu.beoordelingen).toEqual({ [PASTA]: 2 })
   expect(repo.geschreven[1].menu.batches[0].gerechten[0].gegetenOp).toBeNull()
 })
+
+// ---- wegvegen in Bereiden ----
+const gegetenMenu = () => menu([gerecht(PASTA, 2, { gegetenOp: '2026-11-20' }), gerecht(WRAPS, 2)], { boodschappen: ['Pasta 200 g'] })
+const haalWeg = (titel: string) => userEvent.click(screen.getByRole('button', { name: `Haal ${titel} weg` }))
+
+test('Bereiden: een weggeveegd gerecht verdwijnt en blijft weg, Keep en geschiedenis blijven staan', async () => {
+  const repo = new NepRepo()
+  repo.menu_ = { menu: gegetenMenu(), sha: 's' }
+  await toon(repo, [], vi.fn(), 'standaard')
+  await haalWeg(PASTA)
+  await waitFor(() => expect(titels()).toEqual([WRAPS]))
+  await waitFor(() => expect(repo.geschreven).toHaveLength(1))
+  const [batch] = repo.geschreven[0].menu.batches
+  expect(batch.gerechten.map((g) => [g.receptId, g.wegOp ?? null, g.gegetenOp])).toEqual([[PASTA, '2026-11-21', '2026-11-20'], [WRAPS, null, null]])
+  expect(batch.boodschappen).toEqual(['Pasta 200 g'])
+  expect(screen.getByText('0 van 1 gegeten')).toBeTruthy()
+})
+
+test('Bereiden: ongedaan maken zet het weggehaalde gerecht terug', async () => {
+  const repo = new NepRepo()
+  repo.menu_ = { menu: gegetenMenu(), sha: 's' }
+  await toon(repo, [], vi.fn(), 'standaard')
+  await haalWeg(PASTA)
+  await waitFor(() => expect(titels()).toEqual([WRAPS]))
+  await userEvent.click(screen.getByRole('button', { name: 'Ongedaan maken' }))
+  await waitFor(() => expect(titels()).toHaveLength(2))
+  await waitFor(() => expect(repo.geschreven).toHaveLength(2))
+  expect(repo.geschreven[1].menu.batches[0].gerechten[0].wegOp).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Ongedaan maken' })).toBeNull()
+})
+
+test('Bereiden: snel na elkaar weghalen bewaart ze allebei; alles weg laat Keep leegmaken staan', async () => {
+  const repo = new NepRepo()
+  repo.menu_ = { menu: gegetenMenu(), sha: 's' }
+  await toon(repo, [], vi.fn(), 'standaard')
+  fireEvent.click(screen.getByRole('button', { name: `Haal ${PASTA} weg` }))
+  fireEvent.click(screen.getByRole('button', { name: `Haal ${WRAPS} weg` }))
+  await waitFor(() => expect(repo.geschreven).toHaveLength(2))
+  expect(repo.geschreven[1].menu.batches[0].gerechten.every((g) => g.wegOp)).toBe(true)
+  await waitFor(() => expect(screen.queryAllByTestId('batch')).toHaveLength(0))
+  expect(screen.getByText('Alles opgeruimd.')).toBeTruthy()
+  expect(screen.getByRole('button', { name: /Keep leegmaken/ })).toBeTruthy()
+})
+
+test('Bereiden: mislukt bewaren zet het gerecht terug met de foutmelding', async () => {
+  const repo = new NepRepo()
+  repo.menu_ = { menu: gegetenMenu(), sha: 's' }
+  repo.zetFout = new Error('GitHub gaf status 500')
+  await toon(repo, [], vi.fn(), 'standaard')
+  await haalWeg(PASTA)
+  await screen.findByText('GitHub gaf status 500')
+  await waitFor(() => expect(titels()).toHaveLength(2))
+  expect(screen.queryByRole('button', { name: 'Ongedaan maken' })).toBeNull()
+})

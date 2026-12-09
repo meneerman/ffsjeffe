@@ -336,3 +336,23 @@ test('een half persoon erbij: hoeveelheden en porties rekenen mee', async () => 
   expect(screen.getByText('350 g pasta')).toBeTruthy()
   expect(JSON.parse(localStorage.getItem('ffsjeffe.concept')!).gerechten[0].eters).toBe(3.5)
 })
+
+test('terug in een recept waar je mee bezig was: meteen naar de huidige stap, een nieuw recept begint bovenaan', async () => {
+  const d = await data()
+  const gescrold: Element[] = []
+  const origineel = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = function (this: Element) { gescrold.push(this) }
+  try {
+    const { unmount } = render(<ReceptPagina recept={recept2(d)} data={d} repo={new NepRepo()} naam="Menno" />)
+    expect(gescrold).toHaveLength(0)
+    await userEvent.click(screen.getAllByRole('button', { name: /^Stap \d+:/ })[0])
+    await userEvent.click(screen.getAllByRole('button', { name: /^Stap \d+:/ })[1])
+    expect(gescrold).toHaveLength(0)
+    unmount()
+    render(<ReceptPagina recept={recept2(d)} data={d} repo={new NepRepo()} naam="Menno" />)
+    expect(gescrold).toHaveLength(1)
+    expect(gescrold[0].querySelector('[aria-current="step"]')!.getAttribute('aria-label')).toMatch(/^Stap 3:/)
+  } finally {
+    Element.prototype.scrollIntoView = origineel
+  }
+})

@@ -1,4 +1,4 @@
-import { Fragment, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { schaalfactor } from '../core/boodschappen'
 import { gerechtVoorRecept } from '../core/menu'
 import { aantalPorties, schaalStap, toonAantal, toonIngredient } from '../core/schalen'
@@ -92,8 +92,20 @@ export function ReceptPagina({ recept: r, data, repo, naam, bijgewerkt }: { rece
   const zonderAh = r.ingredienten.filter((i) => buitenAh(i.naam, data.winkels)).map((i) => i.naam)
   const huidigeStap = r.stappen.findIndex((_, n) => !vg.s.includes(n))
 
+  // Ben je al bezig (timer of afgevinkte stap), dan meteen naar waar je was: de timer die het eerst afloopt, anders de huidige stap.
+  const pagina = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = pagina.current
+    const bezig = timers.some((t) => t.receptId === r.id) || vg.s.length > 0
+    if (!el || !bezig) return
+    const doel = el.querySelector('.timer-af') ?? el.querySelector('.timer-loopt') ?? el.querySelector('.stapkaart.nu')
+    doel?.scrollIntoView?.({ block: 'center' })
+    // alleen bij binnenkomen, niet bij elke tik of elk vinkje
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
-    <article className="kook">
+    <article className="kook" ref={pagina}>
       <a className="terug" href="#/">‹ Menu</a>
       <h1 className="kop kook-kop">{r.titel}</h1>
       {beoordeling !== undefined && (

@@ -1,4 +1,4 @@
-export const SOORTEN = ['ontbijt', 'lunch', 'avondeten', 'voorgerecht', 'toetje', 'snack'] as const
+export const SOORTEN = ['ontbijt', 'lunch', 'avondeten', 'bijgerecht', 'voorgerecht', 'toetje', 'snack'] as const
 export type Soort = (typeof SOORTEN)[number]
 
 export type Ingredient = { naam: string; hoeveelheid: number | null; eenheid: string | null }

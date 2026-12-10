@@ -11,9 +11,9 @@ import { ReceptWinkelbordjes } from './Winkel'
 import { useConcept } from './useConcept'
 
 export const SOORT_NAAM: Record<Soort, string> = {
-  avondeten: 'Avondeten', voorgerecht: 'Voorgerecht', lunch: 'Lunch', ontbijt: 'Ontbijt', toetje: 'Toetje', snack: 'Snack',
+  avondeten: 'Avondeten', bijgerecht: 'Bijgerecht', voorgerecht: 'Voorgerecht', lunch: 'Lunch', ontbijt: 'Ontbijt', toetje: 'Toetje', snack: 'Snack',
 }
-const VOLGORDE: Soort[] = ['avondeten', 'voorgerecht', 'lunch', 'ontbijt', 'toetje', 'snack']
+const VOLGORDE: Soort[] = ['avondeten', 'bijgerecht', 'voorgerecht', 'lunch', 'ontbijt', 'toetje', 'snack']
 
 const ZOEK_SLEUTEL = 'ffsjeffe.zoek'
 // de zoekopdracht blijft staan als je een recept opent en terugkomt, maar niet tot de volgende keer dat je de app opent

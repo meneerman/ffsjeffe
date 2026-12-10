@@ -131,7 +131,8 @@ test('soort: standaard avondeten, vaste lijst, anders een fout', () => {
   expect((recept('porties: 2\ningredienten: []') as Recept).soort).toBe('avondeten')
   expect((recept('porties: 2\nsoort: toetje\ningredienten: []') as Recept).soort).toBe('toetje')
   expect((recept('porties: 2\nsoort: Ontbijt\ningredienten: []') as Recept).soort).toBe('ontbijt')
-  expect(recept('porties: 2\nsoort: brunch\ningredienten: []')).toEqual({ pad: 'recepten/X.md', fout: 'soort moet een van ontbijt, lunch, avondeten, voorgerecht, toetje, snack zijn' })
+  expect((recept('porties: 4\nsoort: bijgerecht\ningredienten: []') as Recept).soort).toBe('bijgerecht')
+  expect(recept('porties: 2\nsoort: brunch\ningredienten: []')).toEqual({ pad: 'recepten/X.md', fout: 'soort moet een van ontbijt, lunch, avondeten, bijgerecht, voorgerecht, toetje, snack zijn' })
 })
 
 test('invriezen: ja/nee/true/false, standaard nee, anders een fout', () => {
